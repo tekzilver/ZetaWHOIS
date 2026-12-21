@@ -66,9 +66,6 @@ const BUILTIN_RDAP_SERVERS: Record<string, string> = {
   co: 'https://rdap.nic.co/',
 };
 
-const RDAP_CACHE_KEY = 'zetawhois_rdap_bootstrap_v1';
-const RDAP_CACHE_TTL_MS = 24 * 60 * 60 * 1000;
-
 let memoryRdapBootstrap: Record<string, string> | null = null;
 let bootstrapPromise: Promise<Record<string, string>> | null = null;
 
@@ -223,25 +220,6 @@ function cleanDnsData(type: DnsRecordType, data: string): string {
 async function getRdapBootstrapMap(signal?: AbortSignal): Promise<Record<string, string>> {
   if (memoryRdapBootstrap) return memoryRdapBootstrap;
 
-  try {
-    const cached = localStorage.getItem(RDAP_CACHE_KEY);
-    if (cached) {
-      const parsed = JSON.parse(cached) as { ts?: number; map?: Record<string, string> };
-      if (
-        parsed &&
-        typeof parsed.ts === 'number' &&
-        Date.now() - parsed.ts < RDAP_CACHE_TTL_MS &&
-        parsed.map &&
-        typeof parsed.map === 'object'
-      ) {
-        memoryRdapBootstrap = { ...BUILTIN_RDAP_SERVERS, ...parsed.map };
-        return memoryRdapBootstrap;
-      }
-    }
-  } catch {
-    // Ignore storage errors
-  }
-
   if (!bootstrapPromise) {
     bootstrapPromise = (async () => {
       try {
@@ -265,11 +243,6 @@ async function getRdapBootstrapMap(signal?: AbortSignal): Promise<Record<string,
               }
             }
           }
-        }
-        try {
-          localStorage.setItem(RDAP_CACHE_KEY, JSON.stringify({ ts: Date.now(), map }));
-        } catch {
-          // Ignore quota errors
         }
         memoryRdapBootstrap = { ...BUILTIN_RDAP_SERVERS, ...map };
         return memoryRdapBootstrap;
