@@ -1,25 +1,55 @@
 import type { BatchHistoryEntry, ReportMetadata } from '../types/domain';
 
-const HISTORY_KEY = 'zetawhois_history_v1';
 const THEME_KEY = 'zetawhois_theme_v1';
-const REPORT_META_KEY = 'zetawhois_report_meta_v1';
+const LEGACY_SENSITIVE_KEYS = [
+  'zetawhois_history_v1',
+  'zetawhois_report_meta_v1',
+  'zetawhois_rdap_bootstrap_v1',
+];
 const MAX_HISTORY_ENTRIES = 15;
 
-export function loadHistory(): BatchHistoryEntry[] {
+export const DEFAULT_REPORT_META: ReportMetadata = {
+  title: 'Domain Intelligence & WHOIS Report',
+  caseRef: '',
+  analystName: '',
+  organization: '',
+  classification: 'Internal Use',
+  notes: '',
+  layout: 'summary',
+  includeDnsRecords: true,
+  includeIntegrityHash: true,
+};
+
+/**
+ * Removes any legacy history, report metadata, or RDAP cache entries
+ * that older versions of ZetaWHOIS may have saved in browser storage.
+ */
+export function purgeSensitiveBrowserData(): void {
   try {
-    const raw = localStorage.getItem(HISTORY_KEY);
-    if (!raw) return [];
-    const parsed = JSON.parse(raw);
-    if (!Array.isArray(parsed)) return [];
-    return parsed.slice(0, MAX_HISTORY_ENTRIES) as BatchHistoryEntry[];
+    for (const key of LEGACY_SENSITIVE_KEYS) {
+      localStorage.removeItem(key);
+    }
   } catch {
-    return [];
+    // Ignore storage access errors (e.g. restricted private mode)
+  }
+  try {
+    for (const key of LEGACY_SENSITIVE_KEYS) {
+      sessionStorage.removeItem(key);
+    }
+  } catch {
+    // Ignore storage access errors
   }
 }
 
-export function saveHistoryEntry(entry: BatchHistoryEntry): BatchHistoryEntry[] {
-  const existing = loadHistory();
-  // Strip raw RDAP objects before storing in localStorage to stay well under quota
+/**
+ * Strict privacy mode: lookup history is kept in memory only and never
+ * persisted to localStorage, sessionStorage, cookies, or any database.
+ * Closing or refreshing the browser permanently erases everything.
+ */
+export function appendSessionHistory(
+  existing: BatchHistoryEntry[],
+  entry: BatchHistoryEntry
+): BatchHistoryEntry[] {
   const compactEntry: BatchHistoryEntry = {
     ...entry,
     results: entry.results.map((r) => ({
@@ -28,40 +58,10 @@ export function saveHistoryEntry(entry: BatchHistoryEntry): BatchHistoryEntry[] 
       ipRdap: r.ipRdap ? { ...r.ipRdap, raw: undefined } : undefined,
     })),
   };
-  const updated = [compactEntry, ...existing.filter((e) => e.id !== entry.id)].slice(
+  return [compactEntry, ...existing.filter((e) => e.id !== entry.id)].slice(
     0,
     MAX_HISTORY_ENTRIES
   );
-  try {
-    localStorage.setItem(HISTORY_KEY, JSON.stringify(updated));
-  } catch {
-    // If quota exceeded, keep only latest 5 entries
-    try {
-      localStorage.setItem(HISTORY_KEY, JSON.stringify(updated.slice(0, 5)));
-      return updated.slice(0, 5);
-    } catch {
-      return existing;
-    }
-  }
-  return updated;
-}
-
-export function deleteHistoryEntry(id: string): BatchHistoryEntry[] {
-  const updated = loadHistory().filter((e) => e.id !== id);
-  try {
-    localStorage.setItem(HISTORY_KEY, JSON.stringify(updated));
-  } catch {
-    // Ignore storage error
-  }
-  return updated;
-}
-
-export function clearAllHistory(): void {
-  try {
-    localStorage.removeItem(HISTORY_KEY);
-  } catch {
-    // Ignore storage error
-  }
 }
 
 export function loadTheme(): 'light' | 'dark' {
@@ -77,60 +77,6 @@ export function loadTheme(): 'light' | 'dark' {
 export function saveTheme(theme: 'light' | 'dark'): void {
   try {
     localStorage.setItem(THEME_KEY, theme);
-  } catch {
-    // Ignore storage error
-  }
-}
-
-export const DEFAULT_REPORT_META: ReportMetadata = {
-  title: 'Domain Intelligence & WHOIS Report',
-  caseRef: '',
-  analystName: '',
-  organization: '',
-  classification: 'Internal Use',
-  notes: '',
-  layout: 'summary',
-  includeDnsRecords: true,
-  includeIntegrityHash: true,
-};
-
-export function loadReportMeta(): ReportMetadata {
-  try {
-    const raw = localStorage.getItem(REPORT_META_KEY);
-    if (!raw) return DEFAULT_REPORT_META;
-    const parsed = JSON.parse(raw) as Partial<ReportMetadata>;
-    return {
-      ...DEFAULT_REPORT_META,
-      title: typeof parsed.title === 'string' && parsed.title.trim() ? parsed.title : DEFAULT_REPORT_META.title,
-      caseRef: typeof parsed.caseRef === 'string' ? parsed.caseRef : '',
-      analystName: typeof parsed.analystName === 'string' ? parsed.analystName : '',
-      organization: typeof parsed.organization === 'string' ? parsed.organization : '',
-      classification:
-        parsed.classification &&
-        [
-          'Internal Use',
-          'TLP:CLEAR',
-          'TLP:GREEN',
-          'TLP:AMBER',
-          'Law Enforcement Sensitive',
-        ].includes(parsed.classification)
-          ? parsed.classification
-          : 'Internal Use',
-      notes: typeof parsed.notes === 'string' ? parsed.notes : '',
-      layout: parsed.layout === 'dossier' ? 'dossier' : 'summary',
-      includeDnsRecords:
-        typeof parsed.includeDnsRecords === 'boolean' ? parsed.includeDnsRecords : true,
-      includeIntegrityHash:
-        typeof parsed.includeIntegrityHash === 'boolean' ? parsed.includeIntegrityHash : true,
-    };
-  } catch {
-    return DEFAULT_REPORT_META;
-  }
-}
-
-export function saveReportMeta(meta: ReportMetadata): void {
-  try {
-    localStorage.setItem(REPORT_META_KEY, JSON.stringify(meta));
   } catch {
     // Ignore storage error
   }
