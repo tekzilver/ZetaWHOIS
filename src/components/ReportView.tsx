@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Check, Copy, Download, Printer } from 'lucide-react';
+import { Check, Copy, Download } from 'lucide-react';
 import type { DomainResult, ReportMetadata } from '../types/domain';
 import {
   formatIsoDate,
@@ -128,14 +128,6 @@ export const ReportView: React.FC<ReportViewProps> = ({
             >
               <Download className="w-3.5 h-3.5" />
               JSON + Hash
-            </button>
-            <button
-              type="button"
-              onClick={() => window.print()}
-              className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-blue-700 hover:bg-blue-800 dark:bg-blue-600 dark:hover:bg-blue-500 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-            >
-              <Printer className="w-3.5 h-3.5" />
-              Print / Save PDF
             </button>
           </div>
         </div>
