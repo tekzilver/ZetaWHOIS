@@ -349,8 +349,7 @@ export default function App() {
             isScanning={isScanning}
             progress={progress}
             caseRef={reportMeta.caseRef}
-            onRerunTarget={(target) => void handleRerunTarget(target)}
-            onOpenReport={() => navigate('report')}
+            onRerunTarget={(target) => void handleRerunTarget(target)}            
             onGoToLookup={() => navigate('lookup')}
           />
         )}
