@@ -11,13 +11,10 @@ import type {
 import { lookupSingleTarget, runBatchLookup } from './utils/lookupEngine';
 import { isValidIpv6 } from './utils/sanitizer';
 import {
-  clearAllHistory,
-  deleteHistoryEntry,
-  loadHistory,
-  loadReportMeta,
+  DEFAULT_REPORT_META,
+  appendSessionHistory,
   loadTheme,
-  saveHistoryEntry,
-  saveReportMeta,
+  purgeSensitiveBrowserData,
   saveTheme,
 } from './utils/storage';
 import { TekzilverMark, ZetaLogo } from './components/ZetaLogo';
@@ -76,10 +73,25 @@ export default function App() {
     currentDomain?: string;
   }>({ completed: 0, total: 0 });
 
-  const [history, setHistory] = useState<BatchHistoryEntry[]>(() => loadHistory());
-  const [reportMeta, setReportMeta] = useState<ReportMetadata>(() => loadReportMeta());
+  // Strict privacy: history and report metadata exist in memory only (never saved to disk)
+  const [history, setHistory] = useState<BatchHistoryEntry[]>([]);
+  const [reportMeta, setReportMeta] = useState<ReportMetadata>(() => ({
+    ...DEFAULT_REPORT_META,
+  }));
 
   const abortRef = useRef<AbortController | null>(null);
+
+  // Purge any legacy stored history, report metadata, or cache on startup & page exit
+  useEffect(() => {
+    purgeSensitiveBrowserData();
+    const handlePageHide = () => {
+      purgeSensitiveBrowserData();
+    };
+    window.addEventListener('pagehide', handlePageHide);
+    return () => {
+      window.removeEventListener('pagehide', handlePageHide);
+    };
+  }, []);
 
   useEffect(() => {
     const root = document.documentElement;
@@ -87,10 +99,6 @@ export default function App() {
     else root.classList.remove('dark');
     saveTheme(theme);
   }, [theme]);
-
-  useEffect(() => {
-    saveReportMeta(reportMeta);
-  }, [reportMeta]);
 
   useEffect(() => {
     return () => {
@@ -139,7 +147,7 @@ export default function App() {
         (r) => r.status !== 'queued' && r.status !== 'scanning'
       );
 
-      if (finalSnapshot.length > 0) {
+      if (finalSnapshot.length > 0 && !controller.signal.aborted) {
         const label =
           finalSnapshot.length === 1
             ? finalSnapshot[0]!.domain
@@ -157,7 +165,7 @@ export default function App() {
           ).length,
           results: finalSnapshot,
         };
-        setHistory(saveHistoryEntry(entry));
+        setHistory((prev) => appendSessionHistory(prev, entry));
       }
 
       if (abortRef.current === controller) {
@@ -218,13 +226,31 @@ export default function App() {
   };
 
   const handleDeleteHistory = (id: string) => {
-    setHistory(deleteHistoryEntry(id));
+    setHistory((prev) => prev.filter((e) => e.id !== id));
   };
 
-  const handleClearHistory = () => {
-    clearAllHistory();
+  const handleClearAllSessionData = useCallback(() => {
+    abortRef.current?.abort();
+    abortRef.current = null;
+    setIsScanning(false);
+    setProgress({ completed: 0, total: 0 });
     setHistory([]);
-  };
+    setResults([]);
+    setRawInput('');
+    setReportMeta({ ...DEFAULT_REPORT_META });
+    purgeSensitiveBrowserData();
+  }, []);
+
+  const hasCustomizedReportMeta =
+    reportMeta.title !== DEFAULT_REPORT_META.title ||
+    reportMeta.caseRef !== '' ||
+    reportMeta.analystName !== '' ||
+    reportMeta.organization !== '' ||
+    reportMeta.notes !== '' ||
+    reportMeta.classification !== DEFAULT_REPORT_META.classification;
+
+  const hasActiveSessionData =
+    results.length > 0 || rawInput.trim().length > 0 || hasCustomizedReportMeta;
 
   const navItems: Array<{ id: ActiveView; label: string }> = [
     { id: 'lookup', label: 'Lookup' },
@@ -349,7 +375,7 @@ export default function App() {
             isScanning={isScanning}
             progress={progress}
             caseRef={reportMeta.caseRef}
-            onRerunTarget={(target) => void handleRerunTarget(target)}            
+            onRerunTarget={(target) => void handleRerunTarget(target)}
             onGoToLookup={() => navigate('lookup')}
           />
         )}
@@ -366,9 +392,10 @@ export default function App() {
         {activeView === 'history' && (
           <HistoryView
             entries={history}
+            hasActiveSessionData={hasActiveSessionData}
             onLoadEntry={handleLoadHistory}
             onDeleteEntry={handleDeleteHistory}
-            onClearAll={handleClearHistory}
+            onClearAll={handleClearAllSessionData}
             onGoToLookup={() => navigate('lookup')}
           />
         )}
