@@ -279,7 +279,18 @@ export default function App() {
           <div className="flex items-center shrink-0">
             <button
               type="button"
-              onClick={() => navigate(results.length > 0 ? 'report' : 'lookup')}
+              onClick={() => {
+                if (results.length === 0) {
+                  navigate('lookup');
+                  return;
+                }
+                if (activeView === 'report') {
+                  window.print();
+                  return;
+                }
+                navigate('report');
+                window.setTimeout(() => window.print(), 250);
+              }}
               className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-blue-700 hover:bg-blue-800 dark:bg-blue-600 dark:hover:bg-blue-500 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             >
               <Printer className="w-3.5 h-3.5" />
