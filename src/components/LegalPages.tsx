@@ -49,10 +49,10 @@ export const PrivacyPolicyView: React.FC = () => {
 
         <section>
           <h2 className="text-base font-semibold text-slate-900 dark:text-slate-100 mb-2">
-            4. Local Browser Storage
+            4. Zero Saved Search History or Report Data
           </h2>
           <p>
-            Your recent lookup history, report header defaults, theme preference, and a temporary cache of the public IANA RDAP server list are stored strictly inside your own browser’s <span className="font-mono text-xs">localStorage</span> for convenience. This data never leaves your device and can be wiped at any time using <strong>History → Clear All History</strong> or by clearing your browser site data.
+            For strict privacy on shared or investigative workstations, ZetaWHOIS never saves your searched domains, IP addresses, DNS/WHOIS results, lookup history, case references, analyst names, or report notes in <span className="font-mono text-xs">localStorage</span>, <span className="font-mono text-xs">sessionStorage</span>, or cookies. Everything lives strictly in temporary memory while the current browser tab is open and is permanently erased when you click <strong>History → Clear All History &amp; Results</strong>, refresh the page, or close the browser. Only your non-sensitive light/dark display theme preference is remembered locally.
           </p>
         </section>
 
