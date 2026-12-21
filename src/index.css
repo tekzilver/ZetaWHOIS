@@ -1,0 +1,249 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+  }
+
+  body {
+    overflow-x: hidden;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Custom ZetaWHOIS Logo Animations (subtle, alive, compositor-friendly) */
+@keyframes zeta-orbit-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes zeta-radar-sweep {
+  0% {
+    stroke-dashoffset: 72;
+    opacity: 0.25;
+  }
+  45% {
+    opacity: 0.95;
+  }
+  100% {
+    stroke-dashoffset: -72;
+    opacity: 0.25;
+  }
+}
+
+@keyframes zeta-shimmer-idle {
+  0%, 100% {
+    stroke-dashoffset: 84;
+    opacity: 0;
+  }
+  18% {
+    opacity: 0.72;
+  }
+  52% {
+    stroke-dashoffset: -84;
+    opacity: 0.15;
+  }
+  53%, 99% {
+    opacity: 0;
+  }
+}
+
+@keyframes zeta-path-draw {
+  0% {
+    stroke-dashoffset: 96;
+  }
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes zeta-node-breathe {
+  0%, 100% {
+    opacity: 0.45;
+    transform: scale(0.86);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.18);
+  }
+}
+
+@keyframes zeta-shield-glow {
+  0%, 100% {
+    opacity: 0.18;
+    transform: scale(0.96);
+  }
+  50% {
+    opacity: 0.42;
+    transform: scale(1.03);
+  }
+}
+
+.zeta-orbit-active {
+  transform-origin: 32px 32px;
+  animation: zeta-orbit-spin 2.8s linear infinite;
+}
+
+.zeta-orbit-idle {
+  transform-origin: 32px 32px;
+  animation: zeta-orbit-spin 18s linear infinite;
+}
+
+.group:hover .zeta-orbit-idle {
+  animation-duration: 5.5s;
+}
+
+.zeta-sweep-active {
+  stroke-dasharray: 26 46;
+  animation: zeta-radar-sweep 1.6s ease-in-out infinite;
+}
+
+.zeta-shimmer-idle {
+  stroke-dasharray: 18 66;
+  animation: zeta-shimmer-idle 5.2s ease-in-out infinite;
+}
+
+.zeta-draw-on-mount {
+  stroke-dasharray: 96;
+  stroke-dashoffset: 0;
+  animation: zeta-path-draw 0.9s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.zeta-node-idle {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: zeta-node-breathe 3.2s ease-in-out infinite;
+}
+
+.zeta-node-delayed {
+  animation-delay: 1.6s;
+}
+
+.zeta-shield-pulse {
+  transform-origin: 32px 32px;
+  animation: zeta-shield-glow 4.6s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .zeta-orbit-active,
+  .zeta-orbit-idle,
+  .zeta-sweep-active,
+  .zeta-shimmer-idle,
+  .zeta-draw-on-mount,
+  .zeta-node-idle,
+  .zeta-shield-pulse {
+    animation: none !important;
+  }
+}
+
+/* Smooth subtle settle for interactive panels */
+@keyframes panel-settle {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-panel-settle {
+  animation: panel-settle 0.2s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-panel-settle {
+    animation: none !important;
+  }
+}
+
+/* Branded Print Report Stylesheet */
+@media print {
+  @page {
+    size: auto;
+    margin: 12mm 11mm 14mm 11mm;
+  }
+
+  html,
+  body {
+    background: #ffffff !important;
+    color: #0f172a !important;
+    font-size: 9.5pt !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  .print-only {
+    display: block !important;
+  }
+
+  .print-surface {
+    background: #ffffff !important;
+    color: #0f172a !important;
+    border: none !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    max-width: none !important;
+    width: 100% !important;
+  }
+
+  .print-table {
+    width: 100% !important;
+    border-collapse: collapse !important;
+    font-size: 8pt !important;
+  }
+
+  .print-table thead {
+    display: table-header-group !important;
+  }
+
+  .print-table th,
+  .print-table td {
+    border-color: #cbd5e1 !important;
+    color: #0f172a !important;
+  }
+
+  .print-table tr,
+  .print-avoid-break {
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+  }
+
+  .print-page-break {
+    break-before: page !important;
+    page-break-before: always !important;
+  }
+
+  .print-muted {
+    color: #475569 !important;
+  }
+
+  .print-accent {
+    color: #1d4ed8 !important;
+  }
+
+  a {
+    color: #0f172a !important;
+    text-decoration: none !important;
+  }
+}
