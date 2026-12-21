@@ -9,7 +9,6 @@ import {
   Download,
   ExternalLink,
   History,
-  Printer,
   RotateCw,
   Search,
 } from 'lucide-react';
@@ -48,7 +47,6 @@ interface ResultsTableProps {
   progress: { completed: number; total: number };
   caseRef?: string;
   onRerunTarget: (target: string) => void;
-  onOpenReport: () => void;
   onGoToLookup: () => void;
 }
 
@@ -84,7 +82,6 @@ export const ResultsTable: React.FC<ResultsTableProps> = ({
   progress,
   caseRef,
   onRerunTarget,
-  onOpenReport,
   onGoToLookup,
 }) => {
   const [searchQuery, setSearchQuery] = useState('');
@@ -288,7 +285,7 @@ export const ResultsTable: React.FC<ResultsTableProps> = ({
           </p>
         </div>
 
-        {/* Export & Print Controls */}
+        {/* Export Controls */}
         <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
@@ -305,14 +302,6 @@ export const ResultsTable: React.FC<ResultsTableProps> = ({
           >
             <Download className="w-3.5 h-3.5" />
             JSON
-          </button>
-          <button
-            type="button"
-            onClick={onOpenReport}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-white bg-blue-700 hover:bg-blue-800 dark:bg-blue-600 dark:hover:bg-blue-500 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-          >
-            <Printer className="w-3.5 h-3.5" />
-            Print Report
           </button>
         </div>
       </div>
