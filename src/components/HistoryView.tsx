@@ -7,6 +7,7 @@ import { ZetaLogo } from './ZetaLogo';
 
 interface HistoryViewProps {
   entries: BatchHistoryEntry[];
+  hasActiveSessionData: boolean;
   onLoadEntry: (entry: BatchHistoryEntry) => void;
   onDeleteEntry: (id: string) => void;
   onClearAll: () => void;
@@ -15,6 +16,7 @@ interface HistoryViewProps {
 
 export const HistoryView: React.FC<HistoryViewProps> = ({
   entries,
+  hasActiveSessionData,
   onLoadEntry,
   onDeleteEntry,
   onClearAll,
@@ -27,18 +29,30 @@ export const HistoryView: React.FC<HistoryViewProps> = ({
           <ZetaLogo size={52} />
         </div>
         <h2 className="text-xl font-bold text-slate-900 dark:text-slate-100">
-          No Local History Saved
+          No Session History
         </h2>
-        <p className="mt-2 text-sm text-slate-600 dark:text-slate-400 max-w-md mx-auto">
-          Completed domain lookups are stored locally in your browser (up to the 15 most recent batches) so you can reopen or export them anytime. Nothing leaves your device.
+        <p className="mt-2 text-sm text-slate-600 dark:text-slate-400 max-w-md mx-auto leading-relaxed">
+          For strict privacy, ZetaWHOIS never saves your searches, results, or reports to browser storage or any server. Session history exists in memory only while this tab is open and is permanently erased when you refresh or close the browser.
         </p>
-        <button
-          type="button"
-          onClick={onGoToLookup}
-          className="mt-6 px-5 py-2.5 text-sm font-semibold text-white bg-blue-700 hover:bg-blue-800 dark:bg-blue-600 dark:hover:bg-blue-500 rounded-lg transition-colors cursor-pointer"
-        >
-          Run a Lookup
-        </button>
+        <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+          {hasActiveSessionData && (
+            <button
+              type="button"
+              onClick={onClearAll}
+              className="inline-flex items-center gap-1.5 px-4 py-2.5 text-sm font-medium text-red-700 dark:text-red-400 border border-red-200 dark:border-red-900/60 bg-white dark:bg-slate-900 rounded-lg hover:bg-red-50 dark:hover:bg-red-950/40 transition-colors cursor-pointer"
+            >
+              <Trash2 className="w-4 h-4" />
+              Clear All Session Data
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={onGoToLookup}
+            className="px-5 py-2.5 text-sm font-semibold text-white bg-blue-700 hover:bg-blue-800 dark:bg-blue-600 dark:hover:bg-blue-500 rounded-lg transition-colors cursor-pointer"
+          >
+            Run a Lookup
+          </button>
+        </div>
       </section>
     );
   }
@@ -48,10 +62,10 @@ export const HistoryView: React.FC<HistoryViewProps> = ({
       <div className="mb-5 flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-50">
-            Local Lookup History
+            Session Lookup History
           </h1>
           <p className="mt-1 text-xs sm:text-sm text-slate-600 dark:text-slate-400">
-            Stored privately in this browser only. You can clear sensitive investigative batches at any time.
+            Kept in memory for this tab only — closing or refreshing the browser permanently erases everything.
           </p>
         </div>
         <button
@@ -60,7 +74,7 @@ export const HistoryView: React.FC<HistoryViewProps> = ({
           className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-red-700 dark:text-red-400 border border-red-200 dark:border-red-900/60 bg-white dark:bg-slate-900 rounded-lg hover:bg-red-50 dark:hover:bg-red-950/40 transition-colors cursor-pointer"
         >
           <Trash2 className="w-3.5 h-3.5" />
-          Clear All History
+          Clear All History &amp; Results
         </button>
       </div>
 
@@ -77,7 +91,7 @@ export const HistoryView: React.FC<HistoryViewProps> = ({
               <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-slate-500 dark:text-slate-400 tabular-nums">
                 <span>{formatIsoDateTimeUtc(entry.createdAt)}</span>
                 <span aria-hidden="true">·</span>
-                <span>{entry.domainCount} domain{entry.domainCount === 1 ? '' : 's'}</span>
+                <span>{entry.domainCount} target{entry.domainCount === 1 ? '' : 's'}</span>
                 <span aria-hidden="true">·</span>
                 <span className="text-emerald-700 dark:text-emerald-400 font-medium">
                   {entry.resolvedCount} resolved
